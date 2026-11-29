@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#080d1a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>صيّاد الموجات</title>
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="stage">
+  <canvas id="game"></canvas>
+
+  <!-- شريط المعلومات اللي فوق -->
+  <div id="hud" class="hide">
+    <div class="pills">
+      <div class="pill"><span>النقاط</span><b id="score">0</b></div>
+      <div class="pill"><span>الوقت</span><b id="time">0</b></div>
+      <div class="pill"><span>أحسن</span><b id="best">0</b></div>
+    </div>
+    <div id="hpwrap"><div id="hpbar"></div></div>
+    <div id="bosswrap" class="hide"><div id="bossbar"></div></div>
+  </div>
+
+  <!-- شاشة البداية -->
+  <div id="menu" class="screen">
+    <div class="card">
+      <h1>صيّاد الموجات</h1>
+      <p class="sub">اقعد في النص، اسحب بإيدك عشان تجري، والنار بترمي لوحدها.</p>
+      <ul class="tips">
+        <li>المهمة: اقتل البوس اللي بيوصل بعد دقيقة.</li>
+        <li>السحب في أي مكان في الشاشة = حركة.</li>
+        <li>الصناديق اللي بتنزل بتديك صحة أو قوة نار.</li>
+      </ul>
+      <button id="playBtn" class="big">يلا نلعب</button>
+      <p class="hint">أحسن رقم ليك: <b id="bestMenu">0</b></p>
+    </div>
+  </div>
+
+  <!-- شاشة النهاية -->
+  <div id="end" class="screen hide">
+    <div class="card">
+      <h1 id="endTitle">متت</h1>
+      <p id="endLine" class="sub">خدت 0 نقطة</p>
+      <div class="stats">
+        <div><span>النقاط</span><b id="endScore">0</b></div>
+        <div><span>الوقت</span><b id="endTime">0</b></div>
+        <div><span>قتلت</span><b id="endKills">0</b></div>
+      </div>
+      <button id="againBtn" class="big">العب تاني</button>
+      <p class="hint">أحسن رقم ليك: <b id="bestEnd">0</b></p>
+    </div>
+  </div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
