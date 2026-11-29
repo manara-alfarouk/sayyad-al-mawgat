@@ -116,9 +116,12 @@ const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 // تخزين أحسن رقم — ملفوف عشان مايكسرش اللعبة لو التخزين مقفول
 function loadBest() {
+  // جوه التطبيق بنسأل أندرويد، ولو على لينك بنستخدم تخزين المتصفح
+  try { if (window.AndroidStore) return Number(window.AndroidStore.getBest()) || 0; } catch (e) {}
   try { return Number(localStorage.getItem('sayyad_best') || 0); } catch (e) { return 0; }
 }
 function saveBest(v) {
+  try { if (window.AndroidStore) { window.AndroidStore.setBest(Math.floor(v)); return; } } catch (e) {}
   try { localStorage.setItem('sayyad_best', String(v)); } catch (e) {}
 }
 
