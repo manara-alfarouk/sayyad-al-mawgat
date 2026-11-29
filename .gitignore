@@ -3,3 +3,4 @@ app/
 *.apk
 *.jks
 *.keystore
+keystore.properties
