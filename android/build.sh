@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 # بناء APK من غير Android Studio — بس بـ JDK + Android command line tools.
 # الاستخدام:  ./build.sh /path/to/android-sdk /path/to/jdk
+#
+# كلمة سر المفتاح بتتقرا من مكانين، بالترتيب:
+#   1) متغير البيئة KEYSTORE_PASS
+#   2) ملف android/keystore/keystore.properties (مش متتبَّع في git)
+# الكلمة **عمرها** ما تتكتب جوه أي ملف في المستودع.
 set -e
 
 SDK="${1:-/tmp/asdk}"
@@ -14,6 +19,23 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 OUT="$HERE/build"
 GAME="$HERE/../game"        # ملفات اللعبة (html/css/js)
 APP="$HERE/app"
+KS="$HERE/keystore/sayyad-release.jks"
+KS_PROPS="$HERE/keystore/keystore.properties"
+
+if [ ! -f "$KS" ]; then
+  echo "مفيش مفتاح في $KS"
+  echo "هاته من المستودع الخاص sayyad-al-mawgat-keys وحطه في android/keystore/."
+  exit 1
+fi
+
+if [ -z "${KEYSTORE_PASS:-}" ] && [ -f "$KS_PROPS" ]; then
+  KEYSTORE_PASS="$(sed -n 's/^storePassword=//p' "$KS_PROPS" | head -1)"
+fi
+if [ -z "${KEYSTORE_PASS:-}" ]; then
+  echo "محتاج كلمة سر المفتاح: صدّرها في KEYSTORE_PASS أو حطها في android/keystore/keystore.properties"
+  exit 1
+fi
+export KEYSTORE_PASS
 
 rm -rf "$OUT"; mkdir -p "$OUT" "$APP/gen" "$APP/classes" "$APP/dex"
 
@@ -37,16 +59,10 @@ javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$AJ" -classpath "$AJ" 
 # ٤) نحط الكود جوه الـ APK
 (cd "$APP/dex" && zip -q -X "$OUT/unsigned.apk" classes.dex)
 
-# ٥) التوقيع
+# ٥) التوقيع — الكلمة بتوصل من البيئة، مش من سطر الأوامر
 "$BT/zipalign" -f -p 4 "$OUT/unsigned.apk" "$OUT/aligned.apk"
-if [ ! -f "$APP/keystore/sayyad-release.jks" ]; then
-  mkdir -p "$APP/keystore"
-  keytool -genkeypair -keystore "$APP/keystore/sayyad-release.jks" -alias sayyad \
-    -keyalg RSA -keysize 2048 -validity 10950 -storepass sayyad2026 -keypass sayyad2026 \
-    -dname "CN=Manara Game, OU=Apps, O=Manara, L=Cairo, C=EG"
-fi
-"$BT/apksigner" sign --ks "$APP/keystore/sayyad-release.jks" --ks-pass pass:sayyad2026 \
-  --key-pass pass:sayyad2026 --ks-key-alias sayyad \
+"$BT/apksigner" sign --ks "$KS" --ks-pass env:KEYSTORE_PASS \
+  --key-pass env:KEYSTORE_PASS --ks-key-alias sayyad \
   --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
   --out "$OUT/sayyad-al-mawgat-1.0.apk" "$OUT/aligned.apk"
 
