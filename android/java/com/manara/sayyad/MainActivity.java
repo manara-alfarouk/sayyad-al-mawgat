@@ -1,11 +1,14 @@
 package com.manara.sayyad;
 
 import android.app.Activity;
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 
@@ -40,8 +43,30 @@ public class MainActivity extends Activity {
             getWindow().setNavigationBarColor(Color.parseColor("#080d1a"));
         }
 
+        // بنحفظ أحسن رقم في إعدادات التطبيق نفسه، مش في المتصفح
+        web.addJavascriptInterface(new Store(this), "AndroidStore");
+
         web.loadUrl("file:///android_asset/index.html");
         setContentView(web);
+    }
+
+    /** بيتكلم مع اللعبة من جوه الـ JavaScript عشان يحفظ أحسن رقم. */
+    public static class Store {
+        private final SharedPreferences sp;
+
+        Store(Context c) {
+            sp = c.getSharedPreferences("sayyad", Context.MODE_PRIVATE);
+        }
+
+        @JavascriptInterface
+        public int getBest() {
+            return sp.getInt("best", 0);
+        }
+
+        @JavascriptInterface
+        public void setBest(int value) {
+            sp.edit().putInt("best", value).apply();
+        }
     }
 
     @Override
